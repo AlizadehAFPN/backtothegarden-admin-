@@ -32,17 +32,27 @@ export type ImageSection =
  * Recommended aspect ratio (width:height) of each image, per section. The app
  * crops with "cover" almost everywhere, so keep what matters near the centre.
  *
- * Thumbnail: the card boxes are square or close to it, so 1:1 everywhere.
- * Main: 16:9 for the banner on the item's page (shown at about 5:3 to 2:1), and
- * for the featured Home cards. Recipes are 1:1 because the Home carousel
- * stretches its image to a near-square box.
+ * Thumbnail: the card boxes are square, so 1:1. The exception is the Home
+ * carousel card of videos and 7 Pilares (also used in Favorites), a 7:5 box
+ * (about 1.4:1); their list rows are square and show the whole image, with a
+ * thin grey band, rather than cropping it.
+ *
+ * Main: 16:9 for the banner on the item's page (shown at about 1.7:1 to 2:1)
+ * and for the featured Home cards. Recipes are 4:3 because they also fill the
+ * near-square Home hero (about 1.1:1), so 4:3 is the shape that loses the least
+ * in both places. Meal plans are in the hero too, but their page and featured
+ * card are wide, so they stay 16:9: the hero then trims the sides of the latest
+ * plan, so keep what matters near the centre.
+ *
+ * The app always crops with "cover" (it never stretches), which is why the
+ * subject should sit near the centre.
  */
 export const IMAGE_RATIOS: Record<ImageSection, { thumbnail: string; main: string }> = {
-  recipes: { thumbnail: "1:1", main: "1:1" },
+  recipes: { thumbnail: "1:1", main: "4:3" },
   higiene: { thumbnail: "1:1", main: "16:9" },
   mealPlans: { thumbnail: "1:1", main: "16:9" },
-  videos: { thumbnail: "1:1", main: "16:9" },
-  masterClasses: { thumbnail: "1:1", main: "16:9" },
+  videos: { thumbnail: "7:5", main: "16:9" },
+  masterClasses: { thumbnail: "7:5", main: "16:9" },
   guiasPdf: { thumbnail: "1:1", main: "16:9" },
   tienda: { thumbnail: "1:1", main: "16:9" },
 };
