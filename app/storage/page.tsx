@@ -3,16 +3,24 @@
 import { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "@/i18n/LanguageContext";
 import { notifySessionExpired } from "@/lib/sessionExpiry";
+import { MIN_SEARCH_CHARS, useTableSearch } from "@/lib/useTableSearch";
 import PageHeader from "@/components/PageHeader";
+import FilterBar from "@/components/FilterBar";
 
-interface StorageFile {
+// A type alias rather than an interface: useTableSearch needs rows it can look
+// up by field name, which an interface doesn't allow.
+type StorageFile = {
   name: string;
   fullPath: string;
   url: string;
   size: number;
   contentType: string;
   timeCreated: string;
-}
+};
+
+// Shared so the search hook gets the same array on every render until the file
+// list has loaded.
+const NO_FILES: StorageFile[] = [];
 
 interface SubFolder {
   name: string;
@@ -27,6 +35,12 @@ function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024 * 1024)
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+}
+
+/** Folder a file lives in, with a trailing slash ("" for the bucket root). */
+function folderOf(fullPath: string): string {
+  const slash = fullPath.lastIndexOf("/");
+  return slash === -1 ? "" : fullPath.slice(0, slash + 1);
 }
 
 function formatDate(dateStr: string): string {
@@ -49,6 +63,41 @@ export default function StoragePage() {
   const [currentPath, setCurrentPath] = useState<string>("");
   const [page, setPage] = useState(1);
   const [preview, setPreview] = useState<StorageFile | null>(null);
+
+  // The search covers every folder, so it runs over one flat listing of the
+  // whole bucket. That listing is fetched the first time a search starts and
+  // stays null until then.
+  const [allFiles, setAllFiles] = useState<StorageFile[] | null>(null);
+  const [indexStatus, setIndexStatus] = useState<"idle" | "loading" | "error">("idle");
+  const {
+    search,
+    setSearch,
+    filtered: matches,
+    active: searching,
+  } = useTableSearch(allFiles ?? NO_FILES, "name");
+
+  const loadIndex = useCallback(async () => {
+    setIndexStatus("loading");
+    try {
+      const res = await fetch("/api/storage?all=1");
+      if (res.status === 401) notifySessionExpired();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setAllFiles(data.files || []);
+      setIndexStatus("idle");
+    } catch (err) {
+      console.error("Failed to load the file list for search:", err);
+      setIndexStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (searching && allFiles === null && indexStatus === "idle") void loadIndex();
+  }, [searching, allFiles, indexStatus, loadIndex]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const fetchFiles = useCallback(async (prefix: string) => {
     setLoading(true);
@@ -74,6 +123,12 @@ export default function StoragePage() {
     setCurrentPath(path);
   };
 
+  // From a search result: leave the search and show the folder the file is in.
+  const openFolder = (path: string) => {
+    setSearch("");
+    navigateTo(path);
+  };
+
   const handleDelete = async (file: StorageFile) => {
     if (!confirm(`\u26A0\uFE0F PERMANENT DELETE\n\nAre you sure you want to delete "${file.name}"?\n\nThis file will be permanently deleted from Firebase Storage and cannot be recovered.`)) return;
 
@@ -87,6 +142,7 @@ export default function StoragePage() {
       if (res.status === 401) notifySessionExpired();
       if (res.ok) {
         setFiles((prev) => prev.filter((f) => f.fullPath !== file.fullPath));
+        setAllFiles((prev) => prev && prev.filter((f) => f.fullPath !== file.fullPath));
       }
     } catch (err) {
       console.error("Failed to delete:", err);
@@ -100,8 +156,14 @@ export default function StoragePage() {
     ? currentPath.replace(/\/$/, "").split("/")
     : [];
 
-  const totalPages = Math.ceil(files.length / PAGE_SIZE);
-  const paginatedFiles = files.slice(
+  // While a search is active the table shows its matches instead of the folder.
+  const visibleFiles = searching ? matches : files;
+  const searchReady = searching && allFiles !== null;
+  const searchFailed = searching && allFiles === null && indexStatus === "error";
+  const showSpinner = searching ? allFiles === null && !searchFailed : loading;
+
+  const totalPages = Math.ceil(visibleFiles.length / PAGE_SIZE);
+  const paginatedFiles = visibleFiles.slice(
     (page - 1) * PAGE_SIZE,
     page * PAGE_SIZE
   );
@@ -110,10 +172,24 @@ export default function StoragePage() {
     <div>
       <PageHeader
         title={t("storage.title")}
-        count={files.length}
+        count={visibleFiles.length}
       />
 
-      {/* Breadcrumb */}
+      <FilterBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("storage.searchPlaceholder")}
+        resultCount={searchReady ? matches.length : undefined}
+        totalCount={searchReady ? allFiles.length : undefined}
+      />
+      {search.trim() !== "" && !searching && (
+        <p className="-mt-2 mb-4 px-1 text-xs text-[var(--text-muted)]">
+          {t("storage.searchMinChars").replace("{n}", String(MIN_SEARCH_CHARS))}
+        </p>
+      )}
+
+      {/* Breadcrumb: the search runs over every folder, so there is no current one */}
+      {!searching && (
       <div className="flex items-center gap-1 mb-4 flex-wrap text-sm">
         <button
           onClick={() => navigateTo("")}
@@ -145,16 +221,33 @@ export default function StoragePage() {
           );
         })}
       </div>
+      )}
 
       {/* Loading */}
-      {loading && (
-        <div className="flex items-center justify-center py-20">
+      {showSpinner && (
+        <div className="flex flex-col items-center justify-center gap-3 py-20">
           <div className="w-6 h-6 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin" />
+          {searching && (
+            <p className="text-xs text-[var(--text-muted)]">{t("storage.searching")}</p>
+          )}
+        </div>
+      )}
+
+      {/* The file list for the search could not be loaded */}
+      {searchFailed && (
+        <div className="flex flex-col items-center justify-center gap-3 py-16 text-sm text-[var(--text-muted)]">
+          <p>{t("storage.searchError")}</p>
+          <button
+            onClick={() => void loadIndex()}
+            className="px-4 py-2 text-xs font-medium bg-[var(--accent)] text-white rounded-lg hover:bg-[var(--accent-hover)] cursor-pointer"
+          >
+            {t("storage.retry")}
+          </button>
         </div>
       )}
 
       {/* Content */}
-      {!loading && (
+      {!showSpinner && !searchFailed && (
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
@@ -167,8 +260,8 @@ export default function StoragePage() {
               </tr>
             </thead>
             <tbody>
-              {/* Subfolders */}
-              {subfolders.map((folder) => (
+              {/* Subfolders (search results are files only) */}
+              {!searching && subfolders.map((folder) => (
                 <tr
                   key={folder.fullPath}
                   className="border-b border-[var(--border)] hover:bg-[var(--background)] transition-colors cursor-pointer"
@@ -235,7 +328,26 @@ export default function StoragePage() {
                       <p className="text-xs font-medium text-[var(--text-primary)] truncate max-w-[400px]" title={file.name}>
                         {file.name}
                       </p>
-                      <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{file.contentType}</p>
+                      {searching ? (
+                        // Search results come from every folder, so say where each one is.
+                        <p className="text-[10px] text-[var(--text-muted)] mt-0.5 truncate max-w-[400px]">
+                          <button
+                            type="button"
+                            title={t("storage.openFolder")}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openFolder(folderOf(file.fullPath));
+                            }}
+                            className="text-[var(--accent)] hover:underline cursor-pointer"
+                          >
+                            {folderOf(file.fullPath) || "Storage"}
+                          </button>
+                          {" · "}
+                          {file.contentType}
+                        </p>
+                      ) : (
+                        <p className="text-[10px] text-[var(--text-muted)] mt-0.5">{file.contentType}</p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs text-[var(--text-muted)]">{formatSize(file.size)}</td>
                     <td className="px-4 py-3 text-xs text-[var(--text-muted)]">{formatDate(file.timeCreated)}</td>
@@ -261,10 +373,10 @@ export default function StoragePage() {
               })}
 
               {/* Empty */}
-              {subfolders.length === 0 && files.length === 0 && (
+              {(searching ? matches.length === 0 : subfolders.length === 0 && files.length === 0) && (
                 <tr>
                   <td colSpan={5} className="text-center py-16 text-[var(--text-muted)] text-sm">
-                    {t("storage.empty")}
+                    {searching ? t("storage.noResults") : t("storage.empty")}
                   </td>
                 </tr>
               )}
@@ -327,7 +439,7 @@ export default function StoragePage() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between mt-4">
           <p className="text-xs text-[var(--text-muted)]">
-            {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, files.length)} of {files.length} files
+            {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, visibleFiles.length)} of {visibleFiles.length} files
           </p>
           <div className="flex gap-1">
             <button

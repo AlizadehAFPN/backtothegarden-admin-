@@ -13,11 +13,54 @@ function getDownloadUrl(filePath: string, token: string): string {
   return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(filePath)}?alt=media&token=${token}`;
 }
 
+// `getFiles` is overloaded, so its return type can't be inferred; the objects it
+// lists are the same `File` that `bucket.file()` returns.
+type BucketFile = ReturnType<typeof bucket.file>;
+
+/** The shape the Storage page works with, for a file returned by a bucket listing. */
+function toStorageFile(file: BucketFile) {
+  const meta = file.metadata;
+  const parts = file.name.split("/");
+  const fileName = parts.pop() || file.name;
+
+  // Get download token from metadata
+  const token =
+    (meta.metadata as Record<string, string>)?.firebaseStorageDownloadTokens || "";
+
+  return {
+    name: fileName,
+    fullPath: file.name,
+    url: token
+      ? getDownloadUrl(file.name, token)
+      : `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(file.name)}?alt=media`,
+    size: Number(meta.size || 0),
+    contentType: String(meta.contentType || ""),
+    timeCreated: String(meta.timeCreated || ""),
+  };
+}
+
+type StorageFileInfo = ReturnType<typeof toStorageFile>;
+
+function newestFirst(a: StorageFileInfo, b: StorageFileInfo): number {
+  return new Date(b.timeCreated).getTime() - new Date(a.timeCreated).getTime();
+}
+
 export async function GET(request: Request) {
   try {
     if (!(await hasValidSession(request))) return unauthorized();
     const { searchParams } = new URL(request.url);
     const prefix = searchParams.get("prefix") || "";
+
+    // `?all=1` lists every file in the bucket, folders flattened. The Storage
+    // page loads it once to search by name across all folders.
+    if (searchParams.get("all") === "1") {
+      const [everyFile] = await bucket.getFiles();
+      const files = everyFile
+        .filter((file) => !file.name.endsWith("/"))
+        .map(toStorageFile)
+        .sort(newestFirst);
+      return Response.json({ files });
+    }
 
     // Use delimiter to get only immediate children (like a file browser)
     const [allBucketFiles, , apiResponse] = await bucket.getFiles({
@@ -41,32 +84,10 @@ export async function GET(request: Request) {
     // Get files (not folders)
     const files = allBucketFiles
       .filter((file) => !file.name.endsWith("/"))
-      .map((file) => {
-        const meta = file.metadata;
-        const parts = file.name.split("/");
-        const fileName = parts.pop() || file.name;
-
-        // Get download token from metadata
-        const token =
-          (meta.metadata as Record<string, string>)?.firebaseStorageDownloadTokens || "";
-
-        return {
-          name: fileName,
-          fullPath: file.name,
-          url: token
-            ? getDownloadUrl(file.name, token)
-            : `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(file.name)}?alt=media`,
-          size: Number(meta.size || 0),
-          contentType: String(meta.contentType || ""),
-          timeCreated: String(meta.timeCreated || ""),
-        };
-      });
+      .map(toStorageFile);
 
     // Sort files by newest first
-    files.sort(
-      (a, b) =>
-        new Date(b.timeCreated).getTime() - new Date(a.timeCreated).getTime()
-    );
+    files.sort(newestFirst);
 
     return Response.json({ files, subfolders, currentPrefix: prefix });
   } catch (error) {

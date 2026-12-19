@@ -356,7 +356,14 @@
     "title": "Storage",
     "all": "All",
     "empty": "No files stored.",
-    "delete": "Delete"
+    "delete": "Delete",
+    "searchPlaceholder": "Search files in all folders by name...",
+    "searchMinChars": "Type at least {n} characters to search all folders.",
+    "searching": "Searching all folders...",
+    "noResults": "No files match your search.",
+    "searchError": "Couldn't load the file list.",
+    "retry": "Retry",
+    "openFolder": "Open this folder"
   },
   "crop": {
     "title": "Crop image",

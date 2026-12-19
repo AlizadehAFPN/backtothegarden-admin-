@@ -356,7 +356,14 @@
     "title": "Almacenamiento",
     "all": "Todos",
     "empty": "No hay archivos almacenados.",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "searchPlaceholder": "Buscar archivos por nombre en todas las carpetas...",
+    "searchMinChars": "Escribe al menos {n} caracteres para buscar en todas las carpetas.",
+    "searching": "Buscando en todas las carpetas...",
+    "noResults": "Ningún archivo coincide con tu búsqueda.",
+    "searchError": "No se pudo cargar la lista de archivos.",
+    "retry": "Reintentar",
+    "openFolder": "Abrir esta carpeta"
   },
   "crop": {
     "title": "Recortar imagen",

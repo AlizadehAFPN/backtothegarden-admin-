@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DocData } from "./useCollection";
 
 /**
  * Minimum number of characters before a search is applied. Below this the full,
@@ -18,10 +17,13 @@ export const MIN_SEARCH_CHARS = 3;
  * the current page or a limited slice. That guarantees the search reaches every
  * record regardless of how large the collection is.
  *
- * @param data   the full collection (all docs)
+ * @param data   the full collection (all docs, or any rows with named fields)
  * @param fields the field(s) to match against (e.g. "name" or ["name", "email"])
  */
-export function useTableSearch(data: DocData[], fields: string | string[]) {
+export function useTableSearch<T extends Record<string, unknown>>(
+  data: T[],
+  fields: string | string[]
+) {
   const [search, setSearch] = useState("");
   const fieldList = Array.isArray(fields) ? fields : [fields];
   const fieldKey = fieldList.join(",");
