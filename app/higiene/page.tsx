@@ -7,7 +7,7 @@ import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
-import { thumbnailOf } from "@/lib/itemImages";
+import { thumbnailOf, thumbnailHint } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -23,7 +23,7 @@ export default function HigienePage() {
     { key: "name", label: t("higiene.fields.name"), type: "text", required: true },
     { key: "description", label: t("higiene.fields.description"), type: "textarea", required: true },
     { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "higiene/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
-    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "higiene/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "higiene/thumbnails", uploadLabel: t("form.uploadImage"), hint: thumbnailHint(t, "higiene") },
     { key: "videoUrl", label: t("higiene.fields.videoUrl"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("higiene.videoSource"), storagePath: "higiene/videos", accept: "video/*", uploadLabel: t("form.uploadVideo") },
     { key: "url", label: t("higiene.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
     { key: "category", label: t("higiene.fields.category"), type: "select", options: HIGIENE_CATEGORIES, required: true },

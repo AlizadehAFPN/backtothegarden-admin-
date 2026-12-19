@@ -72,6 +72,7 @@
     "mainImageHint": "Imagen grande: la parte superior de la página del elemento y los banners grandes de Inicio (carrusel, destacados).",
     "thumbnail": "Miniatura",
     "thumbnailHint": "Imagen pequeña en tarjetas y listas. Opcional: mientras no subas una, se usa la imagen principal.",
+    "ratioHint": "Proporción recomendada: Miniatura {thumbnail} · Imagen principal {main}.",
     "pasteFileUrl": "Pega la URL o sube un archivo...",
     "pastePdfUrl": "Pega la URL del PDF o sube un archivo...",
     "viewPdf": "Ver PDF",

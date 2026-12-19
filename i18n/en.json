@@ -72,6 +72,7 @@
     "mainImageHint": "Large image: the top of the item's page and the big banners on Home (carousel, featured).",
     "thumbnail": "Thumbnail",
     "thumbnailHint": "Small image on cards and lists. Optional: until you upload one, the main image is used.",
+    "ratioHint": "Recommended ratio: Thumbnail {thumbnail} · Main image {main}.",
     "pasteFileUrl": "Paste URL or upload a file...",
     "pastePdfUrl": "Paste PDF URL or upload a file...",
     "viewPdf": "View PDF",

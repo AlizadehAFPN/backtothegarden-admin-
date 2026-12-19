@@ -9,7 +9,7 @@ import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
-import { thumbnailOf } from "@/lib/itemImages";
+import { thumbnailOf, thumbnailHint } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -32,7 +32,7 @@ export default function MasterClassesPage() {
     { key: "video", label: t("masterClasses.fields.video"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("masterClasses.videoSource"), oneOfRequired: true, storagePath: "masterclasses/videos", accept: "video/*", uploadLabel: t("form.uploadVideo"), durationField: "time" },
     { key: "url", label: t("masterClasses.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
     { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "masterclasses/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
-    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "masterclasses/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "masterclasses/thumbnails", uploadLabel: t("form.uploadImage"), hint: thumbnailHint(t, "masterClasses") },
     { key: "category", label: t("masterClasses.fields.category"), type: "select", options: categoryOptions, required: true },
     { key: "time", label: t("masterClasses.fields.time"), type: "text" },
     { key: "dateAdded", label: t("masterClasses.fields.dateAdded"), type: "datetime" },

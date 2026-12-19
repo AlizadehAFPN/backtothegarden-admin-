@@ -13,7 +13,7 @@ import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
-import { thumbnailOf } from "@/lib/itemImages";
+import { thumbnailOf, thumbnailHint } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -29,7 +29,7 @@ export default function VideosPage() {
     { key: "video", label: t("videos.fields.video"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("videos.videoSource"), oneOfRequired: true, storagePath: "videos", accept: "video/*", uploadLabel: t("form.uploadVideo"), durationField: "time" },
     { key: "url", label: t("videos.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
     { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "videos/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
-    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "videos/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "videos/thumbnails", uploadLabel: t("form.uploadImage"), hint: thumbnailHint(t, "videos") },
     { key: "category", label: t("videos.fields.category"), type: "select", options: VIDEO_CATEGORIES, required: true },
     {
       key: "subCategory",

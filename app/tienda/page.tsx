@@ -7,7 +7,7 @@ import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
-import { thumbnailOf } from "@/lib/itemImages";
+import { thumbnailOf, thumbnailHint } from "@/lib/itemImages";
 import { saveDateOrdered } from "@/lib/dateOrderedDocs";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
@@ -22,7 +22,7 @@ export default function TiendaPage() {
     { key: "name", label: t("tienda.fields.name"), type: "text", required: true },
     { key: "description", label: t("tienda.fields.description"), type: "textarea", required: true },
     { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "tienda/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
-    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "tienda/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "tienda/thumbnails", uploadLabel: t("form.uploadImage"), hint: thumbnailHint(t, "tienda") },
     { key: "pdfURL", label: t("tienda.fields.pdfURL"), type: "url" },
     { key: "category", label: t("tienda.fields.category"), type: "text", required: true },
     { key: "price", label: t("tienda.fields.price"), type: "text", required: true },

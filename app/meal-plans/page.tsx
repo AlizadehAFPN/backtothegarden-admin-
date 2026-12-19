@@ -8,7 +8,7 @@ import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
 import { getYoutubeThumbnail } from "@/lib/youtube";
-import { thumbnailOf } from "@/lib/itemImages";
+import { thumbnailOf, thumbnailHint } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -27,7 +27,7 @@ export default function MealPlansPage() {
     { key: "url", label: t("mealPlans.fields.url"), type: "youtube-url", requiredOneOf: "cover" },
     // Optional and outside the cover group: it only decides the small image on
     // cards and lists, whichever way the cover is set.
-    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "mealplans/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "mealplans/thumbnails", uploadLabel: t("form.uploadImage"), hint: thumbnailHint(t, "mealPlans") },
     { key: "dateAdded", label: t("mealPlans.fields.dateAdded"), type: "datetime" },
     { key: "premium", label: t("mealPlans.fields.premium"), type: "checkbox" },
     { key: "available", label: t("mealPlans.fields.available"), type: "checkbox", defaultChecked: true },

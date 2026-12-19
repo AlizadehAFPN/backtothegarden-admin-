@@ -433,7 +433,7 @@ export default function FormModal({
         />
       )}
       {field.hint && (
-        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--text-muted)]">{field.hint}</p>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--text-muted)] whitespace-pre-line">{field.hint}</p>
       )}
       {isDependentDisabled && (
         <p className="mt-1.5 text-[11px] text-[var(--text-muted)] flex items-center gap-1">

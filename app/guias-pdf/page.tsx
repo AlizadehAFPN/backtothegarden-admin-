@@ -9,7 +9,7 @@ import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
 import { fileKindFromUrl } from "@/lib/fileUrl";
-import { thumbnailOf } from "@/lib/itemImages";
+import { thumbnailOf, thumbnailHint } from "@/lib/itemImages";
 import { saveDateOrdered } from "@/lib/dateOrderedDocs";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
@@ -69,7 +69,7 @@ export default function GuiasPDFPage() {
         type: "image-upload",
         storagePath: "guiaspdf/thumbnails",
         uploadLabel: t("form.uploadImage"),
-        hint: t("form.thumbnailHint"),
+        hint: thumbnailHint(t, "guiasPdf"),
       },
       {
         key: "pdfURL",
