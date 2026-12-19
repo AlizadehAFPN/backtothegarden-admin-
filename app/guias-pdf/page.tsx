@@ -40,7 +40,8 @@ export default function GuiasPDFPage() {
   );
 
   // Category comes first: it decides which tab the guide shows up under in the
-  // app, and the uploads below stay locked until it is set.
+  // app. The uploads below don't depend on it (both folders are fixed), so they
+  // are available straight away.
   const fields: FieldConfig[] = useMemo(
     () => [
       {
@@ -57,7 +58,6 @@ export default function GuiasPDFPage() {
         label: t("guiasPdf.fields.image"),
         type: "image-upload",
         required: true,
-        dependsOn: "category",
         storagePath: "guiaspdf/images",
         uploadLabel: t("form.uploadImage"),
       },
@@ -66,7 +66,6 @@ export default function GuiasPDFPage() {
         label: t("guiasPdf.fields.pdfURL"),
         type: "pdf-upload",
         required: true,
-        dependsOn: "category",
         storagePath: "guiaspdf/pdfs",
         uploadLabel: t("form.uploadPdf"),
       },
