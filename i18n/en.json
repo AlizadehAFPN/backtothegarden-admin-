@@ -68,6 +68,10 @@
     "uploadFile": "Upload File",
     "uploadPdf": "Upload PDF",
     "pasteImageUrl": "Paste image URL or upload a file...",
+    "mainImage": "Main image",
+    "mainImageHint": "Large image: the top of the item's page and the big banners on Home (carousel, featured).",
+    "thumbnail": "Thumbnail",
+    "thumbnailHint": "Small image on cards and lists. Optional: until you upload one, the main image is used.",
     "pasteFileUrl": "Paste URL or upload a file...",
     "pastePdfUrl": "Paste PDF URL or upload a file...",
     "viewPdf": "View PDF",
@@ -144,7 +148,6 @@
     "fields": {
       "name": "Name",
       "description": "Description",
-      "image": "Image URL",
       "videoUrl": "Video URL",
       "url": "YouTube URL",
       "category": "Category",
@@ -167,7 +170,6 @@
       "description": "Description",
       "video": "Video URL",
       "url": "YouTube URL",
-      "image": "Image URL",
       "category": "Category",
       "subcategory": "Subcategory",
       "premium": "Premium",
@@ -204,7 +206,6 @@
       "description": "Description",
       "video": "Video URL",
       "url": "YouTube URL",
-      "image": "Image URL",
       "category": "Category",
       "premium": "Premium",
       "time": "Duration (e.g. 15:25)",
@@ -221,7 +222,6 @@
     "fields": {
       "name": "Name",
       "description": "Description",
-      "image": "Image URL",
       "url": "YouTube URL",
       "category": "Category",
       "premium": "Premium",
@@ -258,7 +258,6 @@
     "fields": {
       "name": "Name",
       "description": "Description",
-      "image": "Image URL",
       "pdfURL": "PDF File",
       "category": "Category",
       "premium": "Premium",
@@ -279,7 +278,6 @@
     "fields": {
       "name": "Name",
       "description": "Description",
-      "image": "Image URL",
       "pdfURL": "PDF URL",
       "category": "Category",
       "price": "Price",
@@ -299,7 +297,6 @@
     "fields": {
       "name": "Name",
       "description": "Description",
-      "image": "Image URL",
       "videoUrl": "Video URL",
       "url": "YouTube URL",
       "category": "Category",

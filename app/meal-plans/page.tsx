@@ -8,6 +8,7 @@ import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
 import { getYoutubeThumbnail } from "@/lib/youtube";
+import { thumbnailOf } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -22,8 +23,11 @@ export default function MealPlansPage() {
     { key: "description", label: t("mealPlans.fields.description"), type: "textarea", required: true },
     // Cover: either an uploaded image or a YouTube link — the app renders a
     // player instead of a still when the link is the one that's filled in.
-    { key: "image", label: t("mealPlans.fields.image"), type: "image-upload", requiredOneOf: "cover", requiredOneOfLabel: t("mealPlans.coverSource"), oneOfRequired: true, storagePath: "mealplans/images", uploadLabel: t("form.uploadImage") },
+    { key: "image", label: t("form.mainImage"), type: "image-upload", requiredOneOf: "cover", requiredOneOfLabel: t("mealPlans.coverSource"), oneOfRequired: true, storagePath: "mealplans/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
     { key: "url", label: t("mealPlans.fields.url"), type: "youtube-url", requiredOneOf: "cover" },
+    // Optional and outside the cover group: it only decides the small image on
+    // cards and lists, whichever way the cover is set.
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "mealplans/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
     { key: "dateAdded", label: t("mealPlans.fields.dateAdded"), type: "datetime" },
     { key: "premium", label: t("mealPlans.fields.premium"), type: "checkbox" },
     { key: "available", label: t("mealPlans.fields.available"), type: "checkbox", defaultChecked: true },
@@ -33,10 +37,11 @@ export default function MealPlansPage() {
   const columns = [
     {
       key: "image",
-      label: t("mealPlans.fields.image"),
-      render: (value: unknown, row: DocData) => {
-        const youtubeThumb = value ? null : getYoutubeThumbnail(row.url);
-        const src = value ? String(value) : youtubeThumb;
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const own = thumbnailOf(row);
+        const youtubeThumb = own ? null : getYoutubeThumbnail(row.url);
+        const src = own || youtubeThumb;
         if (!src) return <span className="text-[var(--text-muted)]">—</span>;
         return (
           <div className="relative w-10 h-10">

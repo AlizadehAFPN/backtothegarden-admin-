@@ -1,13 +1,14 @@
 "use client";
 
 import { useMemo } from "react";
-import { useCollection } from "@/lib/useCollection";
+import { useCollection, DocData } from "@/lib/useCollection";
 import { useTranslation } from "@/i18n/LanguageContext";
 import DataTable from "@/components/DataTable";
 import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
+import { thumbnailOf } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -37,7 +38,8 @@ export default function RecipesPage() {
   const fields: FieldConfig[] = [
     { key: "name", label: t("recipes.fields.name"), type: "text", required: true },
     { key: "description", label: t("recipes.fields.description"), type: "textarea", required: true },
-    { key: "image", label: t("recipes.fields.image"), type: "image-upload", required: true, storagePath: "recipes/images", uploadLabel: t("form.uploadImage") },
+    { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "recipes/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "recipes/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
     { key: "videoUrl", label: t("recipes.fields.videoUrl"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("recipes.videoSource"), storagePath: "recipes/videos", accept: "video/*", uploadLabel: t("form.uploadVideo") },
     { key: "url", label: t("recipes.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
     { key: "category", label: t("recipes.fields.category"), type: "select", options: categoryOptions, required: true },
@@ -50,13 +52,16 @@ export default function RecipesPage() {
   const columns = [
     {
       key: "image",
-      label: t("recipes.fields.image"),
-      render: (value: unknown) =>
-        value ? (
-          <img src={String(value)} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const src = thumbnailOf(row);
+        return src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
-        ),
+        );
+      },
     },
     { key: "name", label: t("recipes.fields.name") },
     {

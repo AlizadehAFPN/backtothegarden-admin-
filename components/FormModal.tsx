@@ -39,6 +39,8 @@ export interface FieldConfig {
   storagePath?: string;
   accept?: string;
   uploadLabel?: string;
+  /** Short help text shown under the field. */
+  hint?: string;
   durationField?: string;
   /**
    * Key of another field that must be filled in first. Selects take their
@@ -429,6 +431,9 @@ export default function FormModal({
           disabled={field.disabled}
           className={`${inputClass} ${field.disabled ? "opacity-60 cursor-not-allowed" : ""}`}
         />
+      )}
+      {field.hint && (
+        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--text-muted)]">{field.hint}</p>
       )}
       {isDependentDisabled && (
         <p className="mt-1.5 text-[11px] text-[var(--text-muted)] flex items-center gap-1">

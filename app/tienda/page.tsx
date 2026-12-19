@@ -1,12 +1,13 @@
 "use client";
 
-import { useCollection } from "@/lib/useCollection";
+import { useCollection, DocData } from "@/lib/useCollection";
 import { useTranslation } from "@/i18n/LanguageContext";
 import DataTable from "@/components/DataTable";
 import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
+import { thumbnailOf } from "@/lib/itemImages";
 import { saveDateOrdered } from "@/lib/dateOrderedDocs";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
@@ -20,7 +21,8 @@ export default function TiendaPage() {
   const fields: FieldConfig[] = [
     { key: "name", label: t("tienda.fields.name"), type: "text", required: true },
     { key: "description", label: t("tienda.fields.description"), type: "textarea", required: true },
-    { key: "image", label: t("tienda.fields.image"), type: "image-upload", required: true, storagePath: "tienda/images", uploadLabel: t("form.uploadImage") },
+    { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "tienda/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "tienda/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
     { key: "pdfURL", label: t("tienda.fields.pdfURL"), type: "url" },
     { key: "category", label: t("tienda.fields.category"), type: "text", required: true },
     { key: "price", label: t("tienda.fields.price"), type: "text", required: true },
@@ -31,13 +33,16 @@ export default function TiendaPage() {
   const columns = [
     {
       key: "image",
-      label: t("tienda.fields.image"),
-      render: (value: unknown) =>
-        value ? (
-          <img src={String(value)} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const src = thumbnailOf(row);
+        return src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
-        ),
+        );
+      },
     },
     { key: "name", label: t("tienda.fields.name") },
     { key: "category", label: t("tienda.fields.category") },

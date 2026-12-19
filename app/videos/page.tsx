@@ -13,6 +13,7 @@ import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
+import { thumbnailOf } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -27,7 +28,8 @@ export default function VideosPage() {
     { key: "description", label: t("videos.fields.description"), type: "textarea", required: true },
     { key: "video", label: t("videos.fields.video"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("videos.videoSource"), oneOfRequired: true, storagePath: "videos", accept: "video/*", uploadLabel: t("form.uploadVideo"), durationField: "time" },
     { key: "url", label: t("videos.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
-    { key: "image", label: t("videos.fields.image"), type: "image-upload", required: true, storagePath: "videos/images", uploadLabel: t("form.uploadImage") },
+    { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "videos/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "videos/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
     { key: "category", label: t("videos.fields.category"), type: "select", options: VIDEO_CATEGORIES, required: true },
     {
       key: "subCategory",
@@ -45,13 +47,16 @@ export default function VideosPage() {
   const columns = [
     {
       key: "image",
-      label: t("videos.fields.image"),
-      render: (value: unknown) =>
-        value ? (
-          <img src={String(value)} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const src = thumbnailOf(row);
+        return src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
-        ),
+        );
+      },
     },
     { key: "name", label: t("videos.fields.name") },
     {

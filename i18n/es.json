@@ -68,6 +68,10 @@
     "uploadFile": "Subir Archivo",
     "uploadPdf": "Subir PDF",
     "pasteImageUrl": "Pega la URL de la imagen o sube un archivo...",
+    "mainImage": "Imagen principal",
+    "mainImageHint": "Imagen grande: la parte superior de la página del elemento y los banners grandes de Inicio (carrusel, destacados).",
+    "thumbnail": "Miniatura",
+    "thumbnailHint": "Imagen pequeña en tarjetas y listas. Opcional: mientras no subas una, se usa la imagen principal.",
     "pasteFileUrl": "Pega la URL o sube un archivo...",
     "pastePdfUrl": "Pega la URL del PDF o sube un archivo...",
     "viewPdf": "Ver PDF",
@@ -144,7 +148,6 @@
     "fields": {
       "name": "Nombre",
       "description": "Descripción",
-      "image": "URL de Imagen",
       "videoUrl": "URL de Video",
       "url": "URL de YouTube",
       "category": "Categoría",
@@ -167,7 +170,6 @@
       "description": "Descripción",
       "video": "URL de Video",
       "url": "URL de YouTube",
-      "image": "URL de Imagen",
       "category": "Categoría",
       "subcategory": "Subcategoría",
       "premium": "Premium",
@@ -204,7 +206,6 @@
       "description": "Descripción",
       "video": "URL de Video",
       "url": "URL de YouTube",
-      "image": "URL de Imagen",
       "category": "Categoría",
       "premium": "Premium",
       "time": "Duración (ej: 15:25)",
@@ -221,7 +222,6 @@
     "fields": {
       "name": "Nombre",
       "description": "Descripción",
-      "image": "URL de Imagen",
       "url": "URL de YouTube",
       "category": "Categoría",
       "premium": "Premium",
@@ -258,7 +258,6 @@
     "fields": {
       "name": "Nombre",
       "description": "Descripción",
-      "image": "URL de Imagen",
       "pdfURL": "Archivo PDF",
       "category": "Categoría",
       "premium": "Premium",
@@ -279,7 +278,6 @@
     "fields": {
       "name": "Nombre",
       "description": "Descripción",
-      "image": "URL de Imagen",
       "pdfURL": "URL del PDF",
       "category": "Categoría",
       "price": "Precio",
@@ -299,7 +297,6 @@
     "fields": {
       "name": "Nombre",
       "description": "Descripción",
-      "image": "URL de Imagen",
       "videoUrl": "URL de Video",
       "url": "URL de YouTube",
       "category": "Categoría",

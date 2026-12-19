@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useCollection } from "@/lib/useCollection";
+import { useCollection, DocData } from "@/lib/useCollection";
 import { useTranslation } from "@/i18n/LanguageContext";
 import DataTable from "@/components/DataTable";
 import FilterBar from "@/components/FilterBar";
@@ -9,6 +9,7 @@ import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
 import { fileKindFromUrl } from "@/lib/fileUrl";
+import { thumbnailOf } from "@/lib/itemImages";
 import { saveDateOrdered } from "@/lib/dateOrderedDocs";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
@@ -55,11 +56,20 @@ export default function GuiasPDFPage() {
       { key: "description", label: t("guiasPdf.fields.description"), type: "textarea", required: true },
       {
         key: "image",
-        label: t("guiasPdf.fields.image"),
+        label: t("form.mainImage"),
         type: "image-upload",
         required: true,
         storagePath: "guiaspdf/images",
         uploadLabel: t("form.uploadImage"),
+        hint: t("form.mainImageHint"),
+      },
+      {
+        key: "thumbnail",
+        label: t("form.thumbnail"),
+        type: "image-upload",
+        storagePath: "guiaspdf/thumbnails",
+        uploadLabel: t("form.uploadImage"),
+        hint: t("form.thumbnailHint"),
       },
       {
         key: "pdfURL",
@@ -77,13 +87,16 @@ export default function GuiasPDFPage() {
   const columns = [
     {
       key: "image",
-      label: t("guiasPdf.fields.image"),
-      render: (value: unknown) =>
-        value ? (
-          <img src={String(value)} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const src = thumbnailOf(row);
+        return src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
-        ),
+        );
+      },
     },
     { key: "name", label: t("guiasPdf.fields.name") },
     {

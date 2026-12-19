@@ -1,12 +1,13 @@
 "use client";
 
-import { useCollection } from "@/lib/useCollection";
+import { useCollection, DocData } from "@/lib/useCollection";
 import { useTranslation } from "@/i18n/LanguageContext";
 import DataTable from "@/components/DataTable";
 import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
+import { thumbnailOf } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -21,7 +22,8 @@ export default function HigienePage() {
   const fields: FieldConfig[] = [
     { key: "name", label: t("higiene.fields.name"), type: "text", required: true },
     { key: "description", label: t("higiene.fields.description"), type: "textarea", required: true },
-    { key: "image", label: t("higiene.fields.image"), type: "image-upload", required: true, storagePath: "higiene/images", uploadLabel: t("form.uploadImage") },
+    { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "higiene/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "higiene/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
     { key: "videoUrl", label: t("higiene.fields.videoUrl"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("higiene.videoSource"), storagePath: "higiene/videos", accept: "video/*", uploadLabel: t("form.uploadVideo") },
     { key: "url", label: t("higiene.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
     { key: "category", label: t("higiene.fields.category"), type: "select", options: HIGIENE_CATEGORIES, required: true },
@@ -31,13 +33,16 @@ export default function HigienePage() {
   const columns = [
     {
       key: "image",
-      label: t("higiene.fields.image"),
-      render: (value: unknown) =>
-        value ? (
-          <img src={String(value)} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const src = thumbnailOf(row);
+        return src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
-        ),
+        );
+      },
     },
     { key: "name", label: t("higiene.fields.name") },
     { key: "category", label: t("higiene.fields.category") },

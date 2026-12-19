@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { selectOptionsFromSevenPillars } from "@/lib/sevenPillarCategoryOptions";
-import { useCollection } from "@/lib/useCollection";
+import { useCollection, DocData } from "@/lib/useCollection";
 import { useTranslation } from "@/i18n/LanguageContext";
 import DataTable from "@/components/DataTable";
 import FilterBar from "@/components/FilterBar";
 import FormModal, { FieldConfig } from "@/components/FormModal";
 import PageHeader from "@/components/PageHeader";
 import { useTableSearch } from "@/lib/useTableSearch";
+import { thumbnailOf } from "@/lib/itemImages";
 import { useFormModal } from "@/lib/useFormModal";
 import { formTitleKey } from "@/lib/formValues";
 
@@ -30,7 +31,8 @@ export default function MasterClassesPage() {
     { key: "description", label: t("masterClasses.fields.description"), type: "textarea", required: true },
     { key: "video", label: t("masterClasses.fields.video"), type: "file-upload", requiredOneOf: "videoSource", requiredOneOfLabel: t("masterClasses.videoSource"), oneOfRequired: true, storagePath: "masterclasses/videos", accept: "video/*", uploadLabel: t("form.uploadVideo"), durationField: "time" },
     { key: "url", label: t("masterClasses.fields.url"), type: "youtube-url", requiredOneOf: "videoSource" },
-    { key: "image", label: t("masterClasses.fields.image"), type: "image-upload", required: true, storagePath: "masterclasses/images", uploadLabel: t("form.uploadImage") },
+    { key: "image", label: t("form.mainImage"), type: "image-upload", required: true, storagePath: "masterclasses/images", uploadLabel: t("form.uploadImage"), hint: t("form.mainImageHint") },
+    { key: "thumbnail", label: t("form.thumbnail"), type: "image-upload", storagePath: "masterclasses/thumbnails", uploadLabel: t("form.uploadImage"), hint: t("form.thumbnailHint") },
     { key: "category", label: t("masterClasses.fields.category"), type: "select", options: categoryOptions, required: true },
     { key: "time", label: t("masterClasses.fields.time"), type: "text" },
     { key: "dateAdded", label: t("masterClasses.fields.dateAdded"), type: "datetime" },
@@ -48,13 +50,16 @@ export default function MasterClassesPage() {
   const columns = [
     {
       key: "image",
-      label: t("masterClasses.fields.image"),
-      render: (value: unknown) =>
-        value ? (
-          <img src={String(value)} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
+      label: t("form.thumbnail"),
+      render: (_value: unknown, row: DocData) => {
+        const src = thumbnailOf(row);
+        return src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="w-10 h-10 rounded-lg object-cover border border-[var(--border)]" />
         ) : (
           <span className="text-[var(--text-muted)]">—</span>
-        ),
+        );
+      },
     },
     { key: "name", label: t("masterClasses.fields.name") },
     { key: "category", label: t("masterClasses.fields.category") },
